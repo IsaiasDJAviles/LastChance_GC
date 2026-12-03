@@ -36,7 +36,6 @@ make RAYLIB_PATH=C:/raylib/raylib
 | Vaciar nivel | Papelera (se puede deshacer) | — |
 | Cuadrícula | Botón GRID | `G` |
 | Guardar | Disquete (`nivel.txt`) | `Ctrl+S` |
-| **Jugar** | Botón verde grande ▶ | `Enter` / `F5` |
 
 En el juego: `Espacio`, `↑`, `W` o clic para saltar (mantener = saltar al tocar suelo),
 `R` reinicia, `H` muestra hitboxes, `ESC` vuelve al editor.
