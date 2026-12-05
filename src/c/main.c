@@ -1,19 +1,5 @@
-/*
- * Editor de niveles estilo Geometry Dash - C + raylib
- *
- * Arquitectura (cada módulo tiene una sola responsabilidad):
- *   main.c    -> ventana, bucle principal y cambio de escena
- *   level     -> modelo de datos del nivel + guardar/cargar
- *   objects   -> catálogo de tipos de objeto (dibujo, hitbox)
- *   history   -> deshacer / rehacer (memento)
- *   render    -> dibujo del mundo compartido por editor y juego
- *   ui        -> botones e iconos estilo GD
- *   editor    -> escena del editor
- *   game      -> escena de prueba (jugar)
- *   player    -> física y dibujo del cubo
- */
 #include "raylib.h"
-#include "config.h"
+#include "h\config.h"
 #include "editor.h"
 #include "game.h"
 #include "level.h"
@@ -29,14 +15,15 @@ static Game   g_game;
 int main(void)
 {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE | FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT);
-    InitWindow(SCREEN_W, SCREEN_H, WINDOW_TITLE);
+    InitWindow(SCREEN_W, SCREEN_H, WINDOW_TITULO);
+    Objects_LoadAssets(); 
     SetWindowMinSize(MIN_SCREEN_W, MIN_SCREEN_H);
     SetExitKey(KEY_NULL); /* ESC lo usan las escenas, no cierra la ventana */
     SetTargetFPS(120);
 
     Level_Init(&g_level);
-    if (Level_Load(&g_level, LEVEL_FILE)) {
-        TraceLog(LOG_INFO, "Nivel cargado desde %s (%d objetos)", LEVEL_FILE, g_level.count);
+    if (Level_Load(&g_level, RUTA_NIVELES   )) {
+        TraceLog(LOG_INFO, "Nivel cargado desde %s (%d objetos)", RUTA_NIVELES, g_level.count);
     }
 
     Editor_Init(&g_editor, &g_level);
@@ -68,9 +55,11 @@ int main(void)
     }
 
     /* Guardado automático al cerrar si hay cambios pendientes */
-    if (g_editor.dirty) Level_Save(&g_level, LEVEL_FILE);
+    if (g_editor.dirty) Level_Save(&g_level, RUTA_NIVELES);
 
     Editor_Unload(&g_editor);
+    Objects_UnloadAssets();
     CloseWindow();
     return 0;
 }
+
