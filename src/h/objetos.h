@@ -4,12 +4,14 @@
 #include "raylib.h"
 #include "config.h"
 #include <stdbool.h>
+#include <stdio.h>
 
-/* Cada objeto separa LO QUE SE VE (una textura PNG) de LO QUE CHOCA
- * (una hitbox simple: rectángulo o círculo). 
- */
+/* 
+*Cada objeto separa LO QUE SE VE (una textura PNG) de LO QUE CHOCA 
+*/
 
-/* Forma de la hitbox 
+/* 
+*Forma de la hitbox 
 */
 typedef enum {
     HITBOX_NONE, 
@@ -17,7 +19,8 @@ typedef enum {
     HITBOX_CIRCULO
 } FormaHitbox;
 
-/* Cómo reacciona el jugador al tocar el objeto 
+/* 
+*Cómo reacciona el jugador al tocar el objeto 
 */
 typedef enum {
     DECORADO, 
@@ -25,9 +28,9 @@ typedef enum {
     SOLIDO 
 } CategoriaObjeto;
 
-/* Tipos de objeto.
- * 
- */
+/* 
+*Tipos de objeto. 
+*/
 typedef enum {
     /* Obstáculos (assets/Obstaculos) */
     OBJ_PINCHO,
@@ -59,13 +62,15 @@ typedef struct {
     HitboxDef       hitbox;
 } ObjectDef;
 
-/* 
-*Instancia colocada en el nivel (alineada a la cuadrícula). 
+/*
+ * Instancia colocada en el nivel (alineada a la cuadrícula).
+ * Es el DATO que guarda cada nodo de la lista del editor (lista.h) y
+ * lo que se escribe como una línea en el .txt del nivel.
  */
 typedef struct {
-    int tipo;      /* ObjectTipo                                     */
-    int px, py;    /* posición en casillas                           */
-    int rotacion;  /* 0..3 = 0°, 90°, 180°, 270° en sentido horario  */
+    int tipo; 
+    int px, py; 
+    int rotacion;
 } LevelObject;
 
 typedef enum {
@@ -75,13 +80,30 @@ typedef enum {
     DRAW_DANGER     /* a punto de borrarse           */
 } ObjDrawStyle;
 
-/* Texturas: llamar Objects_LoadAssets() DESPUÉS de InitWindow()
- * y Objects_UnloadAssets() ANTES de CloseWindow(). */
+//Texturas: llamar Objects_LoadAssets()
 void Objects_LoadAssets(void);
 void Objects_UnloadAssets(void);
 
-bool             Object_TypeValid(int tipo);
+bool Object_TypeValid(int tipo);
 const ObjectDef *Object_GetDef(int tipo);
+
+/* Validación: tipo existente y área completa dentro del escenario
+ * (0..ANCHURA_MAXIMA, 0..ALTURA_MAXIMA). */
+bool Object_Valido(const LevelObject *o);
+
+/* Relaciones entre objetos (en casillas, sin texturas).
+ * Sirven para la lista del editor: un objeto 2x2 ocupa 4 casillas, así que
+ * ya no basta con comparar px/py para saber qué hay bajo el mouse. */
+bool Object_Ocupa(const LevelObject *o, int px, int py);          /* ¿cubre esa casilla? */
+bool Object_SeEnciman(const LevelObject *a, const LevelObject *b); /* ¿sus áreas se tocan? */
+bool Object_Iguales(const LevelObject *a, const LevelObject *b);   /* mismo tipo, casilla y giro */
+
+/* Formato de texto de UN objeto: "tipo px py rotacion".
+ * Object_Leer devuelve false al llegar al final o si la línea está dañada.
+ * No descarta objetos fuera de rango: eso lo decide quien carga el nivel
+ * con Object_Valido (así un objeto malo se salta sin perder el resto). */
+bool Object_Escribir(FILE *archivo, const LevelObject *o);
+bool Object_Leer(FILE *archivo, LevelObject *o);
 
 /* Áreas en el mundo */
 Rectangle Object_CellRect(int px, int py);             

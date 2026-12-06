@@ -7,8 +7,7 @@
  * REGISTRO DE TIPOS DE OBJETO
  * ---------------------------
  * Una fila por tipo. Las hitbox son relativas al área del objeto (0..1).
- * Los valores de tamaño e hitbox son un punto de partida: ajústalos a tus
- * PNG viendo las hitbox en el juego (tecla H).
+ * Los valores de tamaño e hitbox son un punto de partida
  */
 static const ObjectDef OBJECT_DEFS[OBJ_TYPE_COUNT] = {
     /*                        nombre             textura                                categoria   tamanio  hitbox */
@@ -89,6 +88,72 @@ Rectangle Object_RectAt(int tipo, int px, int py)
 Rectangle Object_Rect(const LevelObject *o)
 {
     return Object_RectAt(o->tipo, o->px, o->py);
+}
+
+/* ---------------------------
+ * VALIDACIÓN Y RELACIONES
+ * ---------------------------
+ */
+
+/* Ancho y alto del objeto en casillas. Todos los tipos actuales son
+ * cuadrados (1x1 o 2x2), por eso la rotación no cambia su área. */
+static void TamanioCasillas(int tipo, int *w, int *h)
+{
+    const ObjectDef *d = Object_GetDef(tipo);
+    *w = d ? (int)d->tamanio.x : 1;
+    *h = d ? (int)d->tamanio.y : 1;
+}
+
+bool Object_Valido(const LevelObject *o)
+{
+    if (!o || !Object_TypeValid(o->tipo)) return false;
+    if (o->rotacion < 0 || o->rotacion > 3) return false;
+
+    int w, h;
+    TamanioCasillas(o->tipo, &w, &h);
+    return o->px >= 0 && o->px + w <= ANCHURA_MAXIMA &&
+           o->py >= 0 && o->py + h <= ALTURA_MAXIMA;
+}
+
+bool Object_Ocupa(const LevelObject *o, int px, int py)
+{
+    int w, h;
+    TamanioCasillas(o->tipo, &w, &h);
+    return px >= o->px && px < o->px + w &&
+           py >= o->py && py < o->py + h;
+}
+
+bool Object_SeEnciman(const LevelObject *a, const LevelObject *b)
+{
+    int aw, ah, bw, bh;
+    TamanioCasillas(a->tipo, &aw, &ah);
+    TamanioCasillas(b->tipo, &bw, &bh);
+    return a->px < b->px + bw && b->px < a->px + aw &&
+           a->py < b->py + bh && b->py < a->py + ah;
+}
+
+bool Object_Iguales(const LevelObject *a, const LevelObject *b)
+{
+    return a->tipo == b->tipo && a->px == b->px &&
+           a->py == b->py && (a->rotacion & 3) == (b->rotacion & 3);
+}
+
+/* ---------------------------
+ * ARCHIVO: una línea por objeto
+ * ---------------------------
+ */
+bool Object_Escribir(FILE *archivo, const LevelObject *o)
+{
+    return fprintf(archivo, "%d %d %d %d\n", o->tipo, o->px, o->py, o->rotacion & 3) > 0;
+}
+
+bool Object_Leer(FILE *archivo, LevelObject *o)
+{
+    if (fscanf(archivo, "%d %d %d %d", &o->tipo, &o->px, &o->py, &o->rotacion) != 4)
+        return false;   /* fin del archivo o línea dañada */
+
+    o->rotacion &= 3;
+    return true;        /* quien lee decide qué hacer si !Object_Valido(o) */
 }
 
 /* ---------------------------
