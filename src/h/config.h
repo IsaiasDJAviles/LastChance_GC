@@ -17,19 +17,45 @@
 
 /* -----------------------------
  * RUTAS DE ARCHIVOS
- * Relativas a la carpeta
+ * Relativas a la carpeta desde donde se ejecuta el juego (raíz del proyecto)
  * -----------------------------
  */
 #define RUTA_ASSETS       "assets/"
 #define RUTA_DECO         RUTA_ASSETS "Deco/"
 #define RUTA_ICONOS       RUTA_ASSETS "Iconos/"
 #define RUTA_OBSTACULOS   RUTA_ASSETS "Obstaculos/"
+#define RUTA_ROSTRO       RUTA_ASSETS "Rostro/"
+#define RUTA_MUSICA       "music/"      
 
 #define ICONO_CUBO        RUTA_ICONOS "Cubo.png"
 #define ICONO_NAVE        RUTA_ICONOS "Nave.png"
 #define ICONO_WAVE        RUTA_ICONOS "Wave.png"
 
-#define RUTA_NIVELES      "niveles/"   /* nivel1.txt, nivel2.txt, ... */
+#define ROSTRO_MALLA      RUTA_ROSTRO "rostro_malla.txt"
+#define ROSTRO_TEXTURA    RUTA_ROSTRO "textura.png"
+
+#define RUTA_NIVELES      "niveles/"
+#define RUTA_NIVEL_FMT    RUTA_NIVELES "nivel%d.txt"
+
+/* -----------------------------
+ * ESTRUCTURA DEL JUEGO
+ * Es es para la estructura principal
+ * -----------------------------
+ */
+#define NUM_NIVELES            3
+#define NUM_ANIMACIONES        2
+#define DURACION_ANIMACIONES   40.0f   /* segundos, sumando las dos */
+
+/* -----------------------------
+ * ARCHIVO DE NIVEL (.txt)
+ *   TLCNIVEL 2
+ *   MUSICA <pista>           (-1 = sin música)
+ *   OBJETOS <n>
+ *   <tipo> <px> <py> <rotacion>   (n líneas)
+ * -----------------------------
+ */
+#define NIVEL_FIRMA       "TLCNIVEL"
+#define NIVEL_VERSION     2
 
 /* -----------------------------
  * CONFIGURACIONES DEL ESCENARIO
@@ -37,24 +63,31 @@
 */
 
 #define CASILLA           64.0f
-#define ALTURA_MAXIMA     40
-#define ANCHURA_MAXIMA    20000
+#define ALTURA_MAXIMA     40   
+#define ANCHURA_MAXIMA    20000   /* casillas hacia la derecha            */
+
+#define MAX_OBJETOS       5000
 
 /* -----------------------------
  * FISICAS DEL JUGADOR
  * -----------------------------
 */
-
 #define TAMANIO_JUGADOR       CASILLA
 #define VELOCIDAD_JUGADOR  (10.4f * CASILLA)
 #define ALTURA_SALTO       (2.15f * CASILLA)
-#define TIEMPO_AIRE       0.44f      
+#define TIEMPO_AIRE       0.44f
 #define GRAVEDAD           (8.0f * ALTURA_SALTO / (TIEMPO_AIRE * TIEMPO_AIRE))
 #define VELOCIDAD_SALTO    (4.0f * ALTURA_SALTO / TIEMPO_AIRE)
 #define VELOCIDAD_CAIDA    (2.6f * VELOCIDAD_SALTO)
 #define VUELTA_SALTO     (180.0f / TIEMPO_AIRE)
 #define PHYSICS_DT        (1.0f / 240.0f)
-#define RESPAWN_DELAY     0.9f
+#define RESPAWN_DELAY     0.9f    /* la música queda en pausa durante este tiempo */
+
+/* -----------------------------
+ * MÚSICA
+ * -----------------------------
+ */
+#define MUSICA_VOLUMEN    0.7f
 
 /* --------
  * EDITOR
@@ -64,6 +97,11 @@
 #define EDITOR_ZOOM_MIN   0.3f
 #define EDITOR_ZOOM_MAX   2.0f
 #define HISTORY_MAX       128
+
+//Menú desplegable (selector de música del editor)
+#define DESPLEGABLE_ANCHO     260.0f
+#define DESPLEGABLE_ALTO       40.0f   
+#define DESPLEGABLE_TEXTO      20
 
 /* -------------------
  * PALETA DE COLORES
@@ -90,10 +128,11 @@
 #define COL_SLOT          (Color){ 165, 165, 175, 255 }
 #define COL_SLOT_EMPTY    (Color){  60,  62,  74, 255 }
 
-#define COL_PLAYER_MAIN   (Color){ 125, 255,   0, 255 }
-#define COL_PLAYER_SEC    (Color){   0, 220, 255, 255 }
+#define COL_DESPLEGABLE        (Color){  40,  44,  62, 245 }
+#define COL_DESPLEGABLE_HOVER  (Color){  70,  80, 110, 255 }
+#define COL_DESPLEGABLE_ELEG   (Color){ 110, 215,  35, 255 }
 
-//SI NO CARGA LA TEXTURA
+//SI NO CARGA LA TEXTURA DEL JUGADOR
 #define COL_PLAYER_MAIN   (Color){ 125, 255,   0, 255 }
 #define COL_PLAYER_SEC    (Color){   0, 220, 255, 255 }
 
