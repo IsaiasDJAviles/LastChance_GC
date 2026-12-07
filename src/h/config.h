@@ -7,134 +7,234 @@
  * VENTANA DEL JUEGO
  * ------------------
 */
-#define WINDOW_TITULO      "The Last Chance-GC-IJAR"
-#define SCREEN_W          1920
-#define SCREEN_H          1080 //FHD
-#define MIN_SCREEN_W      1280
-#define MIN_SCREEN_H      720 //HD
+#define VENTANA_TITULO      "The Last Chance-GC-IJAR"
+#define PANTALLA_ANCHO      1920
+#define PANTALLA_ALTO       1080   /* FHD */
+#define PANTALLA_ANCHO_MIN  1280
+#define PANTALLA_ALTO_MIN   720    /* HD  */
 
-#define ALTO_REFERENCIA   720.0f
+/* ------------------
+ * Alto (en píxeles de mundo) que la cámara del juego muestra siempre.
+ * ------------------
+*/
+#define ALTO_REFERENCIA     720.0f
 
-/* -----------------------------
+/* ------------------
  * RUTAS DE ARCHIVOS
- * Relativas a la carpeta desde donde se ejecuta el juego (raíz del proyecto)
- * -----------------------------
- */
-#define RUTA_ASSETS       "assets/"
-#define RUTA_DECO         RUTA_ASSETS "Deco/"
-#define RUTA_ICONOS       RUTA_ASSETS "Iconos/"
-#define RUTA_OBSTACULOS   RUTA_ASSETS "Obstaculos/"
-#define RUTA_ROSTRO       RUTA_ASSETS "Rostro/"
-#define RUTA_MUSICA       "music/"      
+ * Relativas a la carpeta
+ * ------------------
+*/
+#define RUTA_ASSETS         "assets/"
+#define RUTA_DECO           RUTA_ASSETS "Deco/"
+#define RUTA_ICONOS         RUTA_ASSETS "Iconos/"
+#define RUTA_OBSTACULOS     RUTA_ASSETS "Obstaculos/"
+#define RUTA_PORTALES       RUTA_ASSETS "Portales/"
+#define RUTA_ROSTRO         RUTA_ASSETS "Rostro/"
+#define RUTA_MUSICA         "music/"
 
-#define ICONO_CUBO        RUTA_ICONOS "Cubo.png"
-#define ICONO_NAVE        RUTA_ICONOS "Nave.png"
-#define ICONO_WAVE        RUTA_ICONOS "Wave.png"
+/* ------------------
+ * Sprites de los tres vehículos del jugador
+ * ------------------
+*/
+#define ICONO_CUBO          RUTA_ICONOS "Cubo.png"
+#define ICONO_NAVE          RUTA_ICONOS "Nave.png"
+#define ICONO_WAVE          RUTA_ICONOS "Wave.png"
 
-#define ROSTRO_MALLA      RUTA_ROSTRO "rostro_malla.txt"
-#define ROSTRO_TEXTURA    RUTA_ROSTRO "textura.png"
+#define ROSTRO_MALLA        RUTA_ROSTRO "rostro_malla.txt"
+#define ROSTRO_TEXTURA      RUTA_ROSTRO "textura.png"
 
-#define RUTA_NIVELES      "niveles/"
-#define RUTA_NIVEL_FMT    RUTA_NIVELES "nivel%d.txt"
+/* ------------------
+ * Un archivo por nivel.
+ * Uso: TextFormat(RUTA_NIVEL_FMT, 1) -> "niveles/nivel1.txt"
+ * ------------------
+*/
+#define RUTA_NIVELES        "niveles/"
+#define RUTA_NIVEL_FMT      RUTA_NIVELES "nivel%d.txt"
 
-/* -----------------------------
+/* ------------------
  * ESTRUCTURA DEL JUEGO
- * Es es para la estructura principal
- * -----------------------------
- */
+ * ------------------
+*/
 #define NUM_NIVELES            3
 #define NUM_ANIMACIONES        2
-#define DURACION_ANIMACIONES   40.0f   /* segundos, sumando las dos */
+#define DURACION_ANIMACIONES   40.0f
 
-/* -----------------------------
+/* ------------------
  * ARCHIVO DE NIVEL (.txt)
- *   TLCNIVEL 2
- *   MUSICA <pista>           (-1 = sin música)
- *   OBJETOS <n>
- *   <tipo> <px> <py> <rotacion>   (n líneas)
- * -----------------------------
- */
-#define NIVEL_FIRMA       "TLCNIVEL"
-#define NIVEL_VERSION     2
-
-/* -----------------------------
- * CONFIGURACIONES DEL ESCENARIO
- * -----------------------------
+ * ------------------
 */
+#define NIVEL_FIRMA         "TLCNIVEL"
+#define NIVEL_VERSION       2
 
-#define CASILLA           64.0f
-#define ALTURA_MAXIMA     40   
-#define ANCHURA_MAXIMA    20000   /* casillas hacia la derecha            */
-
-#define MAX_OBJETOS       5000
-
-/* -----------------------------
- * FISICAS DEL JUGADOR
- * -----------------------------
+/* ------------------
+ * CONFIGURACIÓN DEL ESCENARIO
+ * El suelo base está en y = 0 y hacia arriba la y es negativa.
+ * ------------------
 */
-#define TAMANIO_JUGADOR       CASILLA
-#define VELOCIDAD_JUGADOR  (10.4f * CASILLA)
-#define ALTURA_SALTO       (2.15f * CASILLA)
-#define TIEMPO_AIRE       0.44f
-#define GRAVEDAD           (8.0f * ALTURA_SALTO / (TIEMPO_AIRE * TIEMPO_AIRE))
-#define VELOCIDAD_SALTO    (4.0f * ALTURA_SALTO / TIEMPO_AIRE)
-#define VELOCIDAD_CAIDA    (2.6f * VELOCIDAD_SALTO)
-#define VUELTA_SALTO     (180.0f / TIEMPO_AIRE)
-#define PHYSICS_DT        (1.0f / 240.0f)
-#define RESPAWN_DELAY     0.9f    /* la música queda en pausa durante este tiempo */
+#define CASILLA             64.0f
+#define ALTURA_MAXIMA       40      /* casillas hacia arriba desde el suelo */
+#define ANCHURA_MAXIMA      20000   /* casillas hacia la derecha            */
 
-/* -----------------------------
+/* ------------------
+ * La lista de objetos es dinámica y no tiene tope real; este límite solo
+ * protege contra un .txt dañado que pida millones de objetos.
+ * ------------------
+*/
+#define MAX_OBJETOS         5000
+
+/* ------------------
+ * FÍSICAS COMUNES DEL JUGADOR
+ * ------------------
+*/
+#define TAMANIO_JUGADOR     CASILLA
+#define VELOCIDAD_JUGADOR   (10.4f * CASILLA)
+#define PASO_FISICA         (1.0f / 240.0f)
+#define TIEMPO_REAPARICION  0.9f  
+
+/* ------------------
+ * Tolerancia de escalón: si el jugador choca de lado contra un bloque cuya
+ * cara superior (o inferior, en nave y wave) queda a menos de esta distancia,
+ * se acomoda encima en vez de morir. Perdona los aterrizajes por un píxel.
+ * ------------------
+*/
+#define TOLERANCIA_ESCALON  (0.20f * CASILLA)
+
+/* ------------------
+ * VEHÍCULO 1: CUBO
+ * Salto de altura fija; mantener presionado salta otra vez al tocar el piso.
+ * ------------------
+*/
+#define ALTURA_SALTO        (2.15f * CASILLA)
+#define TIEMPO_AIRE         0.44f
+#define GRAVEDAD            (8.0f * ALTURA_SALTO / (TIEMPO_AIRE * TIEMPO_AIRE))
+#define VELOCIDAD_SALTO     (4.0f * ALTURA_SALTO / TIEMPO_AIRE)
+#define VELOCIDAD_CAIDA     (2.6f * VELOCIDAD_SALTO)
+#define VUELTA_SALTO        (180.0f / TIEMPO_AIRE)   /* grados por segundo en el aire */
+
+/* ------------------
+ * VEHÍCULO 2: NAVE
+ * ------------------
+*/
+#define NAVE_ACELERACION_SUBIDA    (38.0f * CASILLA)
+#define NAVE_ACELERACION_BAJADA    (32.0f * CASILLA)
+#define NAVE_VELOCIDAD_MAX_SUBIDA  (9.5f * CASILLA)
+#define NAVE_VELOCIDAD_MAX_BAJADA  (11.0f * CASILLA)
+#define NAVE_ROTACION_BASE         45.0f 
+#define NAVE_ROTACION_SUAVIZADO    18.0f   /* qué tan rápido el ángulo sigue a la velocidad */
+
+/* ------------------
+ * VEHÍCULO 3: WAVE
+ * ------------------
+*/
+#define WAVE_VELOCIDAD_VERTICAL    VELOCIDAD_JUGADOR
+#define WAVE_ESTELA_PUNTOS         64     
+#define WAVE_ESTELA_LARGO          (9.0f * CASILLA)
+#define WAVE_ESTELA_GROSOR         (0.16f * CASILLA)
+
+/* ------------------
+ * Tamaños de cada vehículo, en píxeles de mundo.
+ * ------------------
+*/
+#define TAM_CUERPO_CUBO     (1.00f * CASILLA)
+#define TAM_CUERPO_NAVE     (0.80f * CASILLA)
+#define TAM_CUERPO_WAVE     (0.30f * CASILLA)
+
+#define TAM_PELIGRO_CUBO    (0.70f * CASILLA)
+#define TAM_PELIGRO_NAVE    (0.50f * CASILLA)
+#define TAM_PELIGRO_WAVE    (0.20f * CASILLA)
+
+#define TAM_DIBUJO_CUBO     (1.00f * CASILLA)
+#define TAM_DIBUJO_NAVE     (1.15f * CASILLA)
+#define TAM_DIBUJO_WAVE     (0.75f * CASILLA)
+
+/* ------------------
+ * PASILLOS (techo y suelo de la nave y del wave)
+ * ------------------
+*/
+#define ALTURA_PASILLO          10
+#define VELOCIDAD_PASILLO       (22.0f * CASILLA)
+#define PASILLO_MARGEN_SALIDA   14   /* casillas extra que se aleja el techo al salir de un pasillo */
+
+/* ------------------
+ * CÁMARA DEL JUEGO
+ * ------------------
+*/
+#define CAMARA_POSICION_X       0.30f 
+#define CAMARA_SUELO_CUBO       0.72f 
+#define CAMARA_SUAVIZADO        7.0f 
+#define CAMARA_ELEVACION_CUBO   (4.0f * CASILLA)
+
+/* ------------------
  * MÚSICA
- * -----------------------------
- */
-#define MUSICA_VOLUMEN    0.7f
+ * ------------------
+*/
+#define MUSICA_VOLUMEN      0.7f
 
-/* --------
+/* ------------------
  * EDITOR
- * --------
- */
-#define EDITOR_PANEL_H    190.0f
-#define EDITOR_ZOOM_MIN   0.3f
-#define EDITOR_ZOOM_MAX   2.0f
-#define HISTORY_MAX       128
+ * ------------------
+*/
+#define EDITOR_ALTO_PANEL   190.0f
+#define EDITOR_ZOOM_MIN     0.3f
+#define EDITOR_ZOOM_MAX     2.0f
+#define HISTORIAL_MAX       128
 
-//Menú desplegable (selector de música del editor)
-#define DESPLEGABLE_ANCHO     260.0f
-#define DESPLEGABLE_ALTO       40.0f   
-#define DESPLEGABLE_TEXTO      20
+/* ------------------
+ * Menú desplegable (selector de música y de nivel del editor)
+ * ------------------
+*/
+#define DESPLEGABLE_ANCHO   260.0f
+#define DESPLEGABLE_ALTO    40.0f   /* alto de la caja y de cada opción */
+#define DESPLEGABLE_TEXTO   20
 
-/* -------------------
+/* ------------------
  * PALETA DE COLORES
- * -------------------
- */
-#define COL_BG            (Color){  30,  90, 225, 255 }
-#define COL_BG_SQUARE     (Color){  22,  74, 205, 255 }
-#define COL_BG_LINE       (Color){  52, 112, 240, 255 }
-#define COL_GROUND        (Color){  12,  60, 190, 255 }
-#define COL_GROUND_LINE   (Color){   8,  45, 160, 255 }
-#define COL_GROUND_TOP    (Color){ 190, 230, 255, 255 }
-#define COL_GRID          (Color){   0,   0,  40,  90 }
-#define COL_PANEL         (Color){  14,  16,  26, 255 }
-#define COL_PANEL_EDGE    (Color){  70,  80, 110, 255 }
-#define COL_TEXT_OUTLINE  (Color){  18,  18,  24, 255 }
+ * ------------------
+*/
+#define COL_FONDO              (Color){  30,  90, 225, 255 }
+#define COL_FONDO_CUADRO       (Color){  22,  74, 205, 255 }
+#define COL_FONDO_LINEA        (Color){  52, 112, 240, 255 }
+#define COL_SUELO              (Color){  12,  60, 190, 255 }
+#define COL_SUELO_LINEA        (Color){   8,  45, 160, 255 }
+#define COL_SUELO_BORDE        (Color){ 190, 230, 255, 255 }
+#define COL_CUADRICULA         (Color){   0,   0,  40,  90 }
+#define COL_PANEL              (Color){  14,  16,  26, 255 }
+#define COL_PANEL_BORDE        (Color){  70,  80, 110, 255 }
+#define COL_TEXTO_CONTORNO     (Color){  18,  18,  24, 255 }
 
-#define COL_BTN_GREEN     (Color){ 110, 215,  35, 255 }
-#define COL_BTN_CYAN      (Color){  40, 215, 225, 255 }
-#define COL_BTN_GRAY      (Color){ 140, 140, 150, 255 }
-#define COL_BTN_SLATE     (Color){  80, 100, 135, 255 }
-#define COL_BTN_PURPLE    (Color){ 160,  80, 200, 255 }
-#define COL_BTN_RED       (Color){ 215,  70,  60, 255 }
-#define COL_BTN_TEAL      (Color){  30, 150, 170, 255 }
-#define COL_SLOT          (Color){ 165, 165, 175, 255 }
-#define COL_SLOT_EMPTY    (Color){  60,  62,  74, 255 }
+#define COL_BOTON_VERDE        (Color){ 110, 215,  35, 255 }
+#define COL_BOTON_CIAN         (Color){  40, 215, 225, 255 }
+#define COL_BOTON_GRIS         (Color){ 140, 140, 150, 255 }
+#define COL_BOTON_PIZARRA      (Color){  80, 100, 135, 255 }
+#define COL_BOTON_MORADO       (Color){ 160,  80, 200, 255 }
+#define COL_BOTON_ROJO         (Color){ 215,  70,  60, 255 }
+#define COL_BOTON_TURQUESA     (Color){  30, 150, 170, 255 }
+#define COL_RANURA             (Color){ 165, 165, 175, 255 }
+#define COL_RANURA_VACIA       (Color){  60,  62,  74, 255 }
 
 #define COL_DESPLEGABLE        (Color){  40,  44,  62, 245 }
 #define COL_DESPLEGABLE_HOVER  (Color){  70,  80, 110, 255 }
-#define COL_DESPLEGABLE_ELEG   (Color){ 110, 215,  35, 255 }
+#define COL_DESPLEGABLE_ELEG   (Color){ 110, 215,  35, 255 }   /* opción elegida */
 
-//SI NO CARGA LA TEXTURA DEL JUGADOR
-#define COL_PLAYER_MAIN   (Color){ 125, 255,   0, 255 }
-#define COL_PLAYER_SEC    (Color){   0, 220, 255, 255 }
+/* ------------------
+ * Color de cada vehículo y de su portal (también se usa en el pasillo del editor)
+ * ------------------
+*/
+#define COL_VEHICULO_CUBO      (Color){ 255, 170,  40, 255 }
+#define COL_VEHICULO_NAVE      (Color){ 255,  80, 200, 255 }
+#define COL_VEHICULO_WAVE      (Color){  40, 200, 255, 255 }
 
+/* ------------------
+ * Tinte que se multiplica al sprite de los vehículos
+ * ------------------
+*/
+#define COL_TINTE_JUGADOR      BLUE
 
-#endif // CONFIG_H
+/* ------------------
+ * Por si no carga la textura del jugador
+ * ------------------
+*/
+#define COL_JUGADOR_PRINCIPAL  (Color){ 125, 255,   0, 255 }
+#define COL_JUGADOR_SECUNDARIO (Color){   0, 220, 255, 255 }
+
+#endif
