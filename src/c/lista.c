@@ -2,10 +2,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-//Crear un nuevo nodo
-struct nodo *lista_crear_nodo(LevelObject dato)
+/* ------------------
+ * Crear un nuevo nodo
+ * ------------------
+*/
+struct nodo *lista_crear_nodo(ObjetoNivel dato)
 {
-    //Asignar memoria al nuevo nodo
+    /* Asignar memoria al nuevo nodo */
     struct nodo *nuevo = (struct nodo *)malloc(sizeof(struct nodo));
     if (!nuevo)
         return NULL;
@@ -15,8 +18,11 @@ struct nodo *lista_crear_nodo(LevelObject dato)
     return nuevo;
 }
 
-//Agregar al inicio de la lista
-bool lista_agregar(struct nodo **head, LevelObject dato)
+/* ------------------
+ * Agregar al inicio de la lista
+ * ------------------
+*/
+bool lista_agregar(struct nodo **head, ObjetoNivel dato)
 {
     struct nodo *nuevo = lista_crear_nodo(dato);
     if (!nuevo)
@@ -27,14 +33,17 @@ bool lista_agregar(struct nodo **head, LevelObject dato)
     return true;
 }
 
-//Agregar al final de la lista
-bool lista_agregar_final(struct nodo **head, LevelObject dato)
+/* ------------------
+ * Agregar al final de la lista
+ * ------------------
+*/
+bool lista_agregar_final(struct nodo **head, ObjetoNivel dato)
 {
     struct nodo *nuevo = lista_crear_nodo(dato);
     if (!nuevo)
         return false;
 
-    if (*head == NULL)
+    if (*head == NULL)     /* lista vacía: el nuevo es el primero */
     {
         *head = nuevo;
         return true;
@@ -48,7 +57,10 @@ bool lista_agregar_final(struct nodo **head, LevelObject dato)
     return true;
 }
 
-//Eliminar
+/* ------------------
+ * Eliminar por posición (0 = primero)
+ * ------------------
+*/
 bool lista_eliminar(struct nodo **head, int posicion)
 {
     if (posicion < 0 || *head == NULL)
@@ -58,16 +70,19 @@ bool lista_eliminar(struct nodo **head, int posicion)
     for (int i = 0; i < posicion && *actual; i++)
         actual = &(*actual)->link;
 
-    if (*actual == NULL)   //posición fuera de rango
+    if (*actual == NULL) 
         return false;
 
     struct nodo *eliminar = *actual;
     *actual = eliminar->link;
-    free(eliminar);             
+    free(eliminar); 
     return true;
 }
 
-//Eliminar un nodo conocido (el editor lo obtiene con lista_buscar_en_casilla)
+/* ------------------
+ * Eliminar un nodo conocido (el editor lo obtiene con lista_buscar_en_casilla)
+ * ------------------
+*/
 bool lista_eliminar_nodo(struct nodo **head, struct nodo *objetivo)
 {
     struct nodo **actual = head;
@@ -82,19 +97,26 @@ bool lista_eliminar_nodo(struct nodo **head, struct nodo *objetivo)
     return true;
 }
 
-//Liberar la memoria
+/* ------------------
+ * Liberar la memoria
+ * ------------------
+*/
 void lista_liberar(struct nodo **head)
 {
     struct nodo *actual = *head;
     while (actual)
     {
-        struct nodo *siguiente = actual->link;  //guardar antes de liberar
+        struct nodo *siguiente = actual->link;  /* guardar antes de liberar */
         free(actual);
         actual = siguiente;
     }
     *head = NULL;
 }
 
+/* ------------------
+ * Contar los nodos de la lista
+ * ------------------
+*/
 int lista_contar(const struct nodo *head)
 {
     int cantidad = 0;
@@ -103,53 +125,92 @@ int lista_contar(const struct nodo *head)
     return cantidad;
 }
 
-bool lista_contiene(const struct nodo *head, const LevelObject *o)
+/* ------------------
+ * Saber si ya hay un duplicado exacto (mismo tipo, casilla y giro) en la lista
+ * ------------------
+*/
+bool lista_contiene(const struct nodo *head, const ObjetoNivel *objeto)
 {
     for (; head; head = head->link)
-        if (Object_Iguales(&head->dato, o))
+        if (Objetos_Iguales(&head->dato, objeto))
             return true;
     return false;
 }
 
-/* Si hay varios objetos en la casilla, gana el último de la lista
- * (el que se dibuja encima), que es el que el usuario ve. 
- */
+/* ------------------
+ * Si hay varios objetos en la casilla, gana el último de la lista
+ * (el que se dibuja encima), que es el que el usuario ve.
+ * ------------------
+*/
 struct nodo *lista_buscar_en_casilla(struct nodo *head, int px, int py)
 {
     struct nodo *encontrado = NULL;
     for (; head; head = head->link)
-        if (Object_Ocupa(&head->dato, px, py))
+        if (Objetos_Ocupa(&head->dato, px, py))
             encontrado = head;
     return encontrado;
 }
 
-struct nodo *lista_copiar(const struct nodo *head)
+/* ------------------
+ * Buscar el nodo cuya ancla (esquina inferior izquierda) es exactamente (px, py)
+ * ------------------
+*/
+struct nodo *lista_buscar_anclado(struct nodo *head, int px, int py)
+{
+    for (; head; head = head->link)
+        if (head->dato.px == px && head->dato.py == py)
+            return head;
+    return NULL;
+}
+
+/* ------------------
+ * Buscar un nodo (distinto de "ignorar") que se encime con el objeto dado
+ * ------------------
+*/
+struct nodo *lista_buscar_encimado(struct nodo *head, const ObjetoNivel *objeto, const struct nodo *ignorar)
+{
+    for (; head; head = head->link)
+        if (head != ignorar && Objetos_SeEncima(&head->dato, objeto))
+            return head;
+    return NULL;
+}
+
+/* ------------------
+ * Copiar la lista completa (nodos nuevos); lista vacía = copia NULL válida. false si falta memoria
+ * ------------------
+*/
+bool lista_copiar(const struct nodo *origen, struct nodo **destino)
 {
     struct nodo *copia = NULL;
-    struct nodo **cola = &copia;   //dónde va el siguiente nodo copiado
+    struct nodo **cola = &copia;   /* dónde va el siguiente nodo copiado */
 
-    for (; head; head = head->link)
+    for (; origen; origen = origen->link)
     {
-        *cola = lista_crear_nodo(head->dato);
+        *cola = lista_crear_nodo(origen->dato);
         if (*cola == NULL)
         {
             lista_liberar(&copia);
-            return NULL;
+            *destino = NULL;
+            return false;
         }
         cola = &(*cola)->link;
     }
-    return copia;
+    *destino = copia;
+    return true;
 }
 
-//Imprimir lista
+/* ------------------
+ * Imprimir lista
+ * ------------------
+*/
 void lista_imprimir(const struct nodo *head)
 {
     int i = 0;
     printf("Lista de objetos (%d):\n", lista_contar(head));
     for (; head; head = head->link, i++)
     {
-        const ObjectDef *d = Object_GetDef(head->dato.tipo);
-        printf("  %3d  %-16s px=%-5d py=%-3d rot=%d\n", i, d ? d->nombre : "?",
+        const DefObjeto *def = Objetos_ObtenerDef(head->dato.tipo);
+        printf("  %3d  %-16s px=%-5d py=%-3d rot=%d\n", i, def ? def->nombre : "?",
                head->dato.px, head->dato.py, head->dato.rotacion);
     }
 }

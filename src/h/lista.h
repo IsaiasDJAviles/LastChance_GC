@@ -4,43 +4,60 @@
 #include "objetos.h"
 #include <stdbool.h>
 
-/*
+/* ------------------
  * Mientras se edita un nivel, cada objeto que se coloca vive en un nodo de
- * esta lista. Al guardar, nivel.c la recorre de principio a fin y escribe
- * una línea por nodo en el .txt; al cargar, hace lo contrario.
+ * esta lista.
+ * ------------------
 */
 struct nodo
 {
-    LevelObject dato;   /* tipo, px, py, rotacion */
-    struct nodo *link;  /* siguiente nodo o NULL  */
+    ObjetoNivel dato; 
+    struct nodo *link;  
 };
 
-/* Crear un nodo suelto (link = NULL). Devuelve NULL si no hay memoria. */
-struct nodo *lista_crear_nodo(LevelObject dato);
+struct nodo *lista_crear_nodo(ObjetoNivel dato);
 
-/* Agregar al inicio / al final. Devuelven false si no hay memoria. */
-bool lista_agregar(struct nodo **head, LevelObject dato);
-bool lista_agregar_final(struct nodo **head, LevelObject dato);
+bool lista_agregar(struct nodo **head, ObjetoNivel dato);
+bool lista_agregar_final(struct nodo **head, ObjetoNivel dato);
 
-/* Eliminar por posición (0 = primer nodo) o por dirección del nodo.
- * Devuelven false si la posición o el nodo no existen. */
+/* ------------------
+ * Eliminar por posició
+*/
 bool lista_eliminar(struct nodo **head, int posicion);
 bool lista_eliminar_nodo(struct nodo **head, struct nodo *objetivo);
 
-/* Liberar todos los nodos y dejar *head en NULL. */
+/* ------------------
+ * Liberar todos los nodos y dejar *head en NULL.
+ * ------------------
+*/
 void lista_liberar(struct nodo **head);
 
-/* Consultas */
+/* ------------------
+ * Consultas
+ * ------------------
+*/
 int lista_contar(const struct nodo *head);
-bool lista_contiene(const struct nodo *head, const LevelObject *o); 
+// lista_contiene hay un duplicado exacto (mismo tipo, casilla y giro)
+bool lista_contiene(const struct nodo *head, const ObjetoNivel *objeto);
+//lista_buscar_en_casilla: el de más arriba que cubre la casilla (px, py)
 struct nodo *lista_buscar_en_casilla(struct nodo *head, int px, int py);
+// lista_buscar_anclado    = el que tiene su ancla EXACTAMENTE en (px, py);
+ //así la selección del editor sobrevive a deshacer/rehacer
+struct nodo *lista_buscar_anclado(struct nodo *head, int px, int py);
+// lista_buscar_encimado   = el primero que se encima con "objeto", sin contar a "ignorar"
+struct nodo *lista_buscar_encimado(struct nodo *head, const ObjetoNivel *objeto, const struct nodo *ignorar);
 
-/* Copia profunda (nodos nuevos). Para deshacer/rehacer: se guarda una copia
- * de la lista antes de cada cambio. Devuelve NULL si la lista está vacía o
- * si faltó memoria (en ese caso no deja nada a medias). */
-struct nodo *lista_copiar(const struct nodo *head);
+/* ------------------
+ * Copia profunda (nodos nuevos). Para deshacer/rehacer: se guarda una copia
+ * de la lista antes de cada cambio.
+ * ------------------
+*/
+bool lista_copiar(const struct nodo *origen, struct nodo **destino);
 
-/* Depuración: imprime la lista en la consola. */
+/* ------------------
+ * Depuración: imprime la lista en la consola.
+ * ------------------
+*/
 void lista_imprimir(const struct nodo *head);
 
 #endif
