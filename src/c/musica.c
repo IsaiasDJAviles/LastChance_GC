@@ -3,7 +3,6 @@
 
 /* ---------------------------
  * CATÁLOGO DE PISTAS
- * Mismo patrón que OBJECT_DEFS en objetos.c: una fila por pista.
  * ---------------------------
  */
 typedef struct {
@@ -17,7 +16,10 @@ static const PistaDef PISTAS[PISTA_CANTIDAD] = {
     [PISTA_THERMODYNAMIX] = { "Thermodynamix", RUTA_MUSICA "Thermodynamix.mp3" },
 };
 
-/* Estado del módulo: una sola pista cargada */
+/* ------------------
+ * Estado del módulo: una sola pista cargada
+ * ------------------
+*/
 static Music g_musica;
 static int   g_pista   = PISTA_NINGUNA;
 static bool  g_cargada = false;
