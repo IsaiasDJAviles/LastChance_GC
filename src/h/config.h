@@ -87,7 +87,7 @@
  * ------------------
 */
 #define TAMANIO_JUGADOR     CASILLA
-#define VELOCIDAD_JUGADOR   (10.4f * CASILLA)
+#define VELOCIDAD_JUGADOR   (10.5f * CASILLA)
 #define PASO_FISICA         (1.0f / 240.0f)
 #define TIEMPO_REAPARICION  0.9f  
 
@@ -115,7 +115,7 @@
  * VEHÍCULO 2: NAVE
  * ------------------
 */
-#define NAVE_ACELERACION_SUBIDA    (38.0f * CASILLA)
+#define NAVE_ACELERACION_SUBIDA    (37.0f * CASILLA)
 #define NAVE_ACELERACION_BAJADA    (32.0f * CASILLA)
 #define NAVE_VELOCIDAD_MAX_SUBIDA  (9.5f * CASILLA)
 #define NAVE_VELOCIDAD_MAX_BAJADA  (11.0f * CASILLA)
@@ -140,7 +140,7 @@
 #define TAM_CUERPO_WAVE     (0.30f * CASILLA)
 
 #define TAM_PELIGRO_CUBO    (0.70f * CASILLA)
-#define TAM_PELIGRO_NAVE    (0.50f * CASILLA)
+#define TAM_PELIGRO_NAVE    (0.70f * CASILLA)
 #define TAM_PELIGRO_WAVE    (0.20f * CASILLA)
 
 #define TAM_DIBUJO_CUBO     (1.00f * CASILLA)
