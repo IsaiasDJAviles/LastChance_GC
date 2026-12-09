@@ -75,6 +75,7 @@ typedef struct {
 
     bool sucio;                 /* hay cambios sin guardar       */
     bool jugarSolicitado;       /* la escena principal lo consume */
+    bool salidaSolicitada;      /* ESC sin selección: volver al menú (lo consume main) */
 } Editor;
 
 /* ------------------

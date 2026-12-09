@@ -305,7 +305,7 @@ static void DibujarInterfazJuego(const Juego *juego)
     Interfaz_DibujarTextoContorno(TextFormat("Mejor: %d%%", (int)juego->mejorProgreso), bx, by + bh + 8, 16,
                                   (Color){ 210, 225, 255, 255 }, COL_TEXTO_CONTORNO);
 
-    Interfaz_DibujarTextoContorno("ESC: volver al editor   R: reiniciar   P: pausa   H: hitboxes   Espacio / clic: accion",
+    Interfaz_DibujarTextoContorno("ESC: volver   R: reiniciar   P: pausa   H: hitboxes   Espacio / clic: accion",
                                   16, alto - 30, 18, WHITE, COL_TEXTO_CONTORNO);
 
     if (juego->mostrarHitboxes) {

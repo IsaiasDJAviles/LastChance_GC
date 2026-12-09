@@ -744,7 +744,19 @@ static void ManejarAtajos(Editor *editor)
         if (IsKeyPressed(KEY_DOWN))  HacerAccion(editor, ACC_MOVER_ABA);
         if (IsKeyPressed(KEY_DELETE) || IsKeyPressed(KEY_BACKSPACE)) HacerAccion(editor, ACC_ELIMINAR_SELECCION);
     }
-    if (IsKeyPressed(KEY_ESCAPE)) Deseleccionar(editor);
+    /* ESC: primero cierra un menú abierto, luego quita la selección y, si no
+     * había nada que cancelar, pide volver al menú principal */
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        if (editor->menuNivel.abierto || editor->menuMusica.abierto) {
+            editor->menuNivel.abierto = false;
+            editor->menuMusica.abierto = false;
+        } else if (editor->haySeleccion) {
+            Deseleccionar(editor);
+        } else {
+            editor->trazoActivo = false;
+            editor->salidaSolicitada = true;
+        }
+    }
 }
 
 /* ------------------
@@ -1129,7 +1141,7 @@ static void DibujarInformacion(const Editor *editor)
     case MODO_BORRAR:  ayuda = "Clic/arrastrar: borrar  |  Clic der.: mover camara  |  Ctrl+Rueda: zoom"; break;
     default:           ayuda = "Arrastrar: mover camara  |  Rueda: desplazar  |  Ctrl+Rueda: zoom"; break;
     }
-    const char *ayuda2 = "Ctrl+Z / Ctrl+Y: deshacer / rehacer  |  Ctrl+S: guardar  |  Enter: jugar  |  1-4: modos  |  C: pasillos";
+    const char *ayuda2 = "Ctrl+Z / Ctrl+Y: deshacer / rehacer  |  Ctrl+S: guardar  |  Enter: jugar  |  1-4: modos  |  C: pasillos  |  Esc: menu";
 
     float izquierdaAyuda = (editor->modo == MODO_CONSTRUIR ? editor->bordeDerechoPestanas : 0.0f) + 16.0f;
     float anchoAyuda = ancho - 16.0f - izquierdaAyuda;
