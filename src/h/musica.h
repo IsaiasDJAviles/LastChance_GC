@@ -10,7 +10,7 @@
  * .txt del nivel.*/
 typedef enum {
     PISTA_NINGUNA = -1,
-    PISTA_BADLAND,
+    PISTA_ULTIMATE,
     PISTA_INFILTRATION,
     PISTA_THERMODYNAMIX,
 

@@ -11,7 +11,7 @@ typedef struct {
 } PistaDef;
 
 static const PistaDef PISTAS[PISTA_CANTIDAD] = {
-    [PISTA_BADLAND]       = { "Badland",       RUTA_MUSICA "Badland.mp3"       },
+    [PISTA_ULTIMATE]       = { "Ultimate",       RUTA_MUSICA "Ultimate.mp3"       },
     [PISTA_INFILTRATION]  = { "Infiltration",  RUTA_MUSICA "Infiltration.mp3"  },
     [PISTA_THERMODYNAMIX] = { "Thermodynamix", RUTA_MUSICA "Thermodynamix.mp3" },
 };
