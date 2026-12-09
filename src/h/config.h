@@ -31,6 +31,7 @@
 #define RUTA_PORTALES       RUTA_ASSETS "Portales/"
 #define RUTA_ROSTRO         RUTA_ASSETS "Rostro/"
 #define RUTA_MUSICA         "music/"
+#define RUTA_MENU           RUTA_ASSETS "menu/"
 
 /* ------------------
  * Sprites de los tres vehículos del jugador
@@ -171,6 +172,39 @@
 #define MUSICA_VOLUMEN      0.7f
 
 /* ------------------
+ * ANIMACIÓN DEL LOGO DE RAYLIB
+*/
+#define LOGO_LADO                   256.0f
+#define LOGO_GROSOR                 16.0f
+#define LOGO_ALTO_REFERENCIA        720.0f  
+#define LOGO_TIEMPO_PARPADEO        2.0f   
+#define LOGO_PERIODO_PARPADEO       0.25f    
+#define LOGO_VELOCIDAD_BARRAS       240.0f  
+#define LOGO_TIEMPO_POR_LETRA       0.2f   
+#define LOGO_LETRAS_ANTES_DE_DESVANECER  10
+#define LOGO_VELOCIDAD_DESVANECIDO  1.2f   
+#define LOGO_PAUSA_FINAL            0.3f   
+
+/* ------------------
+ * MENÚ PRINCIPAL
+ * Las medidas están pensadas para 1920 x 1080 y se escalan con la ventana.
+ * ------------------
+*/
+#define MENU_TEXTURA_JUGAR          RUTA_MENU "play.png"
+#define MENU_TEXTURA_NIVELES        RUTA_MENU "star.png"
+#define MENU_TEXTURA_EDITOR         RUTA_MENU "editor.png"
+#define MENU_MUSICA                 RUTA_MUSICA "JungleDriver.mp3"
+#define MENU_MUSICA_VOLUMEN         0.6f
+#define MENU_ANCHO_REFERENCIA       1920.0f
+#define MENU_ALTO_REFERENCIA        1080.0f
+#define MENU_DIAMETRO_JUGAR         300.0f
+#define MENU_DIAMETRO_LATERAL       200.0f
+#define MENU_DIAMETRO_SELECTOR      110.0f
+#define MENU_VELOCIDAD_FONDO        (2.5f * CASILLA)   /* desplazamiento del fondo (px de mundo / s) */
+#define MENU_ALTURA_SUELO           0.88f              /* fracción de la pantalla donde queda el suelo */
+#define MENU_TEXTO_SIN_NIVELES      "Sin niveles por el momento"
+
+/* ------------------
  * EDITOR
  * ------------------
 */
@@ -201,6 +235,8 @@
 #define COL_PANEL              (Color){  14,  16,  26, 255 }
 #define COL_PANEL_BORDE        (Color){  70,  80, 110, 255 }
 #define COL_TEXTO_CONTORNO     (Color){  18,  18,  24, 255 }
+#define COL_TITULO_MENU        (Color){ 255, 228,  60, 255 }
+#define COL_AVISO_MENU         (Color){ 255, 120,  90, 255 }
 
 #define COL_BOTON_VERDE        (Color){ 110, 215,  35, 255 }
 #define COL_BOTON_CIAN         (Color){  40, 215, 225, 255 }
