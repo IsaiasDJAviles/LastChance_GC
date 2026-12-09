@@ -28,7 +28,7 @@ static bool  g_cargada = false;
  * CICLO DE VIDA
  * ---------------------------
  */
-void Musica_Init(void)
+void Musica_Iniciar(void)
 {
     if (!IsAudioDeviceReady()) InitAudioDevice();
     g_pista = PISTA_NINGUNA;

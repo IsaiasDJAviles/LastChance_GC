@@ -25,7 +25,33 @@ static Rectangle RectOpcion(const Desplegable *desplegable, int i, int cantidad)
     return (Rectangle){ desplegable->caja.x, y, desplegable->caja.width, alto };
 }
 
+bool Desplegable_Actualizar(Desplegable *desplegable, int cantidad)
+{
+    Vector2 mouse = GetMousePosition();
+    bool clic = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    bool sobreCaja = CheckCollisionPointRec(mouse, desplegable->caja);
+    int anterior = desplegable->seleccion;
 
+    desplegable->hover = -1;
+    if (desplegable->abierto) {
+        for (int i = 0; i < cantidad; i++)
+            if (CheckCollisionPointRec(mouse, RectOpcion(desplegable, i, cantidad))) desplegable->hover = i;
+    }
+
+    /* Mientras está abierto, todo el mouse es del menú: así un clic fuera
+     * solo lo cierra y no coloca un objeto por accidente. */
+    desplegable->usoMouse = sobreCaja || desplegable->abierto;
+
+    if (clic) {
+        if (sobreCaja)                     desplegable->abierto = !desplegable->abierto;
+        else if (desplegable->abierto) {
+            if (desplegable->hover >= 0)   desplegable->seleccion = desplegable->hover;
+            desplegable->abierto = false;
+        }
+    }
+
+    return desplegable->seleccion != anterior;
+}
 
 /* ------------------
  * Escribe el texto alineado a la izquierda y centrado verticalmente dentro de "r"

@@ -36,7 +36,7 @@ int main(void)
 
     Objetos_CargarRecursos();
     Jugador_CargarRecursos();
-    Musica_Reiniciar();
+    Musica_Iniciar();
 
     /* El primer nivel se abre desde su archivo; si aún no existe queda vacío */
     Nivel_Iniciar(&nivelActual, 1);

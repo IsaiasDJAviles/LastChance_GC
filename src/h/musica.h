@@ -18,7 +18,7 @@ typedef enum {
 } PistaId;
 
 /* Ciclo de vida: Musica_Init DESPUÉS de InitWindow; Musica_Cerrar ANTES de CloseWindow. */
-void Musica_Init(void);
+void Musica_Iniciar(void);
 void Musica_Cerrar(void);
 
 /* ------------------
