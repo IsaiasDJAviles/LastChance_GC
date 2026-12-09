@@ -228,7 +228,7 @@
  * Tinte que se multiplica al sprite de los vehículos
  * ------------------
 */
-#define COL_TINTE_JUGADOR      BLUE
+#define COL_TINTE_JUGADOR      LIME
 
 /* ------------------
  * Por si no carga la textura del jugador
