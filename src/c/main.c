@@ -86,20 +86,44 @@ static EscenaActual CerrarEditor(void)
 }
 
 /* ------------------
- * Menú -> juego con el nivel elegido
+ * Carga el nivel indicado y lo empieza en cadena: al completarlo se ofrece
+ * el siguiente nivel disponible. Si no se puede cargar, vuelve al menú.
+ * ------------------
+*/
+static EscenaActual JugarNivelEnCadena(int numeroNivel)
+{
+    if (!PrepararNivel(numeroNivel) || Nivel_Cantidad(&nivelActual) == 0) {
+        TraceLog(LOG_WARNING, "MENU: el nivel %d ya no esta disponible", numeroNivel);
+        Musica_Detener();
+        Menu_Entrar(&menu);
+        return ESCENA_MENU;
+    }
+    Juego_Iniciar(&juego, &nivelActual);   /* cambia a la pista del nuevo nivel */
+    Juego_ActivarCadena(&juego, Menu_SiguienteNivelDisponible(&menu, numeroNivel));
+    escenaAlSalirDelJuego = ESCENA_MENU;
+    return ESCENA_JUEGO;
+}
+
+/* ------------------
+ * Menú -> juego con el nivel elegido (botón Jugar o lista de niveles)
  * ------------------
 */
 static EscenaActual JugarDesdeMenu(int numeroNivel)
 {
-    if (!PrepararNivel(numeroNivel) || Nivel_Cantidad(&nivelActual) == 0) {
-        TraceLog(LOG_WARNING, "MENU: el nivel %d ya no esta disponible", numeroNivel);
-        Menu_RevisarNiveles(&menu);
-        return ESCENA_MENU;
-    }
     Menu_Salir(&menu);
-    Juego_Iniciar(&juego, &nivelActual);
-    escenaAlSalirDelJuego = ESCENA_MENU;
-    return ESCENA_JUEGO;
+    return JugarNivelEnCadena(numeroNivel);
+}
+
+/* ------------------
+ * Nivel completado -> SIGUIENTE NIVEL.
+ * Aquí es donde, más adelante, irá la animación entre niveles
+ * (nivel 1 -> animación 1 -> nivel 2 -> animación 2 -> nivel 3).
+ * ------------------
+*/
+static EscenaActual JugarSiguienteNivel(void)
+{
+    const int siguiente = juego.siguienteNivel;
+    return JugarNivelEnCadena(siguiente);
 }
 
 /* ------------------
@@ -163,7 +187,10 @@ int main(void)
 
         case ESCENA_JUEGO:
             Juego_Actualizar(&juego, tiempoTranscurrido);
-            if (juego.salidaSolicitada) {
+            if (juego.siguienteNivelSolicitado) {
+                juego.siguienteNivelSolicitado = false;
+                escena = JugarSiguienteNivel();
+            } else if (juego.salidaSolicitada) {
                 Juego_Terminar(&juego);   /* detiene la música */
                 escena = escenaAlSalirDelJuego;
                 if (escena == ESCENA_MENU) Menu_Entrar(&menu);

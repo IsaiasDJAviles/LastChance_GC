@@ -142,7 +142,7 @@
 
 #define TAM_PELIGRO_CUBO    (0.70f * CASILLA)
 #define TAM_PELIGRO_NAVE    (0.70f * CASILLA)
-#define TAM_PELIGRO_WAVE    (0.20f * CASILLA)
+#define TAM_PELIGRO_WAVE    (0.40f * CASILLA)
 
 #define TAM_DIBUJO_CUBO     (1.00f * CASILLA)
 #define TAM_DIBUJO_NAVE     (1.15f * CASILLA)

@@ -42,6 +42,12 @@ typedef struct {
     bool saltoBloqueado;               /* evita actuar con el mismo clic que inició el juego */
     bool mostrarHitboxes;
     bool salidaSolicitada;             /* la escena principal lo consume */
+
+    /* Juego en cadena (se abrió desde el menú) */
+    bool enCadena;                     
+    int  siguienteNivel;             
+    bool siguienteNivelSolicitado;     
+    bool botonFinalPresionado;         
     const ObjetoNivel *cercanos[JUEGO_MAX_CERCANOS];
     int cantidadCercanos;
     Particula particulas[JUEGO_MAX_PARTICULAS];
@@ -54,6 +60,12 @@ typedef struct {
 */
 void Juego_Iniciar(Juego *juego, const Nivel *nivel);
 void Juego_Terminar(Juego *juego);
+
+/* ------------------
+ * Activa el modo en cadena. Se llama DESPUÉS de Juego_Iniciar.
+ * ------------------
+*/
+void Juego_ActivarCadena(Juego *juego, int siguienteNivel);
 void Juego_Actualizar(Juego *juego, float tiempoTranscurrido);
 void Juego_Dibujar(const Juego *juego);
 

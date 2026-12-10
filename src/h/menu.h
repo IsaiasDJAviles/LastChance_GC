@@ -94,6 +94,12 @@ void Menu_Salir(Menu *menu);
 */
 void Menu_RevisarNiveles(Menu *menu);
 
+/* ------------------
+ * Número del primer nivel disponible DESPUÉS de numeroActual (0 si no hay).
+ * ------------------
+*/
+int Menu_SiguienteNivelDisponible(const Menu *menu, int numeroActual);
+
 void Menu_Actualizar(Menu *menu, float tiempoTranscurrido);
 void Menu_Dibujar(const Menu *menu);
 

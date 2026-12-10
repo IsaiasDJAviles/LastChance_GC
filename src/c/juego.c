@@ -207,6 +207,85 @@ void Juego_Terminar(Juego *juego)
     Musica_Detener();
 }
 
+void Juego_ActivarCadena(Juego *juego, int siguienteNivel)
+{
+    juego->enCadena = true;
+    juego->siguienteNivel = siguienteNivel;
+    juego->siguienteNivelSolicitado = false;
+    juego->botonFinalPresionado = false;
+}
+
+/* ------------------
+ * Botón que aparece al completar un nivel en cadena:
+ * SIGUIENTE NIVEL, o VOLVER AL MENU si ya no hay más niveles
+ * ------------------
+*/
+static BotonInterfaz BotonFinalDeNivel(const Juego *juego)
+{
+    const float ancho = (float)GetScreenWidth(), alto = (float)GetScreenHeight();
+    const float anchoBoton = 420.0f, altoBoton = 78.0f;
+
+    BotonInterfaz boton = { 0 };
+    boton.area = (Rectangle){ (ancho - anchoBoton) * 0.5f, alto * 0.38f + 130.0f, anchoBoton, altoBoton };
+    boton.forma = FORMA_RECTANGULO;
+    boton.icono = ICONO_NINGUNO;
+    boton.etiqueta = NULL;   /* el texto se dibuja aparte, más grande */
+    boton.color = (juego->siguienteNivel > 0) ? COL_BOTON_VERDE : COL_BOTON_CIAN;
+    boton.habilitado = true;
+    return boton;
+}
+
+/* ------------------
+ * Texto del botón final
+ * ------------------
+*/
+static const char *TextoBotonFinal(const Juego *juego)
+{
+    return (juego->siguienteNivel > 0) ? "SIGUIENTE NIVEL" : "VOLVER AL MENU";
+}
+
+/* ------------------
+ * Ir al siguiente nivel (o al menú si era el último)
+ * ------------------
+*/
+static void ConfirmarFinDeNivel(Juego *juego)
+{
+    if (juego->siguienteNivel > 0) juego->siguienteNivelSolicitado = true;
+    else                           juego->salidaSolicitada = true;
+}
+
+/* ------------------
+ * Entrada en la pantalla de nivel completado cuando se juega en cadena.
+ * Clic en el botón o Enter: siguiente nivel. R: repetir este nivel.
+ * El clic cuenta al SOLTAR sobre el botón.
+ * ------------------
+*/
+static void ActualizarFinEnCadena(Juego *juego)
+{
+    if (juego->temporizadorEstado <= 0.4f) return;   /* deja terminar el desvanecido */
+
+    if (IsKeyPressed(KEY_R)) {
+        juego->intentos = 1;
+        juego->mejorProgreso = 0.0f;
+        juego->botonFinalPresionado = false;
+        ReiniciarIntento(juego, false);
+        return;
+    }
+    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) {
+        ConfirmarFinDeNivel(juego);
+        return;
+    }
+
+    const BotonInterfaz boton = BotonFinalDeNivel(juego);
+    const bool sobreElBoton = Interfaz_BotonContiene(&boton, GetMousePosition());
+
+    if (sobreElBoton && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) juego->botonFinalPresionado = true;
+    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        if (juego->botonFinalPresionado && sobreElBoton) ConfirmarFinDeNivel(juego);
+        juego->botonFinalPresionado = false;
+    }
+}
+
 void Juego_Actualizar(Juego *juego, float tiempoTranscurrido)
 {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -274,7 +353,9 @@ void Juego_Actualizar(Juego *juego, float tiempoTranscurrido)
     case JUEGO_COMPLETADO:
         juego->temporizadorEstado += tiempoTranscurrido;
         juego->jugador.pos.x += VELOCIDAD_JUGADOR * tiempoTranscurrido;   /* sigue corriendo fuera de cámara */
-        if (juego->temporizadorEstado > 0.4f &&
+        if (juego->enCadena) {
+            ActualizarFinEnCadena(juego);
+        } else if (juego->temporizadorEstado > 0.4f &&
             (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT))) {
             juego->intentos = 1;
             juego->mejorProgreso = 0.0f;
@@ -290,6 +371,37 @@ void Juego_Actualizar(Juego *juego, float tiempoTranscurrido)
  * DIBUJO
  * ------------------
 */
+/* ------------------
+ * Pantalla final en cadena: botón SIGUIENTE NIVEL (o VOLVER AL MENU) y ayuda.
+ * El botón aparece cuando termina el desvanecido (a = 1).
+ * ------------------
+*/
+static void DibujarFinEnCadena(const Juego *juego, float a)
+{
+    const float ancho = (float)GetScreenWidth(), alto = (float)GetScreenHeight();
+
+    if (juego->siguienteNivel == 0) {
+        Interfaz_DibujarTextoCentrado("Completaste todos los niveles!", (Vector2){ ancho * 0.5f, alto * 0.38f + 100 }, 26,
+                                      Fade(COL_TITULO_MENU, a), Fade(COL_TEXTO_CONTORNO, a));
+    }
+
+    if (a >= 1.0f) {
+        const BotonInterfaz boton = BotonFinalDeNivel(juego);
+        const bool sobreElBoton = Interfaz_BotonContiene(&boton, GetMousePosition());
+        const bool hundido = juego->botonFinalPresionado && sobreElBoton;
+        Interfaz_DibujarBoton(&boton, sobreElBoton, hundido);
+
+        const Vector2 centro = { boton.area.x + boton.area.width * 0.5f,
+                                 boton.area.y + boton.area.height * 0.5f + (hundido ? 3.0f : 0.0f) };
+        Interfaz_DibujarTextoCentrado(TextoBotonFinal(juego), centro, 36, WHITE, COL_TEXTO_CONTORNO);
+    }
+
+    const char *ayuda = (juego->siguienteNivel > 0) ? "ENTER: siguiente nivel    R: repetir    ESC: menu"
+                                                    : "ENTER: volver al menu    R: repetir    ESC: menu";
+    Interfaz_DibujarTextoCentrado(ayuda, (Vector2){ ancho * 0.5f, alto * 0.38f + 250 }, 22,
+                                  Fade(WHITE, a), Fade(COL_TEXTO_CONTORNO, a));
+}
+
 static void DibujarInterfazJuego(const Juego *juego)
 {
     const float ancho = (float)GetScreenWidth(), alto = (float)GetScreenHeight();
@@ -324,19 +436,26 @@ static void DibujarInterfazJuego(const Juego *juego)
     if (juego->pausado) {
         DrawRectangle(0, 0, (int)ancho, (int)alto, Fade(BLACK, 0.5f));
         Interfaz_DibujarTextoCentrado("PAUSA", (Vector2){ ancho * 0.5f, alto * 0.42f }, 64, WHITE, COL_TEXTO_CONTORNO);
-        Interfaz_DibujarTextoCentrado("P: continuar    R: reiniciar    ESC: volver al editor",
+        Interfaz_DibujarTextoCentrado(juego->enCadena ? "P: continuar    R: reiniciar    ESC: volver al menu"
+                                                      : "P: continuar    R: reiniciar    ESC: volver al editor",
                                       (Vector2){ ancho * 0.5f, alto * 0.42f + 64 }, 22, WHITE, COL_TEXTO_CONTORNO);
     }
 
     if (juego->estado == JUEGO_COMPLETADO) {
         float a = fminf(1.0f, juego->temporizadorEstado / 0.4f);
         DrawRectangle(0, 0, (int)ancho, (int)alto, Fade(BLACK, 0.45f * a));
-        Interfaz_DibujarTextoCentrado("NIVEL COMPLETADO!", (Vector2){ ancho * 0.5f, alto * 0.38f }, 56,
+        const char *titulo = juego->enCadena ? TextFormat("NIVEL %d COMPLETADO!", juego->nivel->numero) : "NIVEL COMPLETADO!";
+        Interfaz_DibujarTextoCentrado(titulo, (Vector2){ ancho * 0.5f, alto * 0.38f }, 56,
                                       Fade(COL_BOTON_VERDE, a), Fade(COL_TEXTO_CONTORNO, a));
         Interfaz_DibujarTextoCentrado(TextFormat("Intentos: %d", juego->intentos), (Vector2){ ancho * 0.5f, alto * 0.38f + 60 }, 28,
                                       Fade(WHITE, a), Fade(COL_TEXTO_CONTORNO, a));
-        Interfaz_DibujarTextoCentrado("ENTER: jugar de nuevo    ESC: volver al editor", (Vector2){ ancho * 0.5f, alto * 0.38f + 110 }, 22,
-                                      Fade(WHITE, a), Fade(COL_TEXTO_CONTORNO, a));
+
+        if (juego->enCadena) {
+            DibujarFinEnCadena(juego, a);
+        } else {
+            Interfaz_DibujarTextoCentrado("ENTER: jugar de nuevo    ESC: volver al editor", (Vector2){ ancho * 0.5f, alto * 0.38f + 110 }, 22,
+                                          Fade(WHITE, a), Fade(COL_TEXTO_CONTORNO, a));
+        }
     }
 }
 

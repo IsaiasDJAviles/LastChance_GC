@@ -190,6 +190,14 @@ void Menu_RevisarNiveles(Menu *menu)
     menu->botonNiveles.habilitado = hayNiveles;
 }
 
+int Menu_SiguienteNivelDisponible(const Menu *menu, int numeroActual)
+{
+    /* niveles[i] corresponde al nivel i + 1: empezar en i = numeroActual es empezar en el siguiente */
+    for (int i = (numeroActual < 0 ? 0 : numeroActual); i < NUM_NIVELES; i++)
+        if (menu->niveles[i].disponible) return i + 1;
+    return 0;
+}
+
 void Menu_Entrar(Menu *menu)
 {
     Menu_RevisarNiveles(menu);
@@ -352,9 +360,7 @@ static void SolicitarJugar(Menu *menu, int numeroNivel)
 */
 static int PrimerNivelDisponible(const Menu *menu)
 {
-    for (int i = 0; i < NUM_NIVELES; i++)
-        if (menu->niveles[i].disponible) return i + 1;
-    return 0;
+    return Menu_SiguienteNivelDisponible(menu, 0);
 }
 
 /* ------------------
