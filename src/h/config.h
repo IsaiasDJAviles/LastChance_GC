@@ -57,8 +57,7 @@
  * ------------------
 */
 #define NUM_NIVELES            3
-#define NUM_ANIMACIONES        2
-#define DURACION_ANIMACIONES   40.0f
+#define NUM_ANIMACIONES        3       /* una antes de cada nivel */
 
 /* ------------------
  * ARCHIVO DE NIVEL (.txt)
@@ -142,7 +141,7 @@
 
 #define TAM_PELIGRO_CUBO    (0.70f * CASILLA)
 #define TAM_PELIGRO_NAVE    (0.70f * CASILLA)
-#define TAM_PELIGRO_WAVE    (0.40f * CASILLA)
+#define TAM_PELIGRO_WAVE    (0.20f * CASILLA)
 
 #define TAM_DIBUJO_CUBO     (1.00f * CASILLA)
 #define TAM_DIBUJO_NAVE     (1.15f * CASILLA)
@@ -203,6 +202,16 @@
 #define MENU_VELOCIDAD_FONDO        (2.5f * CASILLA)   /* desplazamiento del fondo (px de mundo / s) */
 #define MENU_ALTURA_SUELO           0.88f              /* fracción de la pantalla donde queda el suelo */
 #define MENU_TEXTO_SIN_NIVELES      "Sin niveles por el momento"
+
+/* ------------------
+ * ANIMACIONES ENTRE NIVELES
+ * La historia, las cámaras y los tiempos están en guion.c
+ * ------------------
+*/
+#define CINEMATICA_LETRAS_POR_SEGUNDO   30.0f
+#define CINEMATICA_FUNDIDO              0.45f   /* segundos que tarda en aparecer cada viñeta */
+#define CINEMATICA_FRANJA_SUPERIOR      0.07f   /* fracciones del alto de la pantalla */
+#define CINEMATICA_FRANJA_INFERIOR      0.20f
 
 /* ------------------
  * EDITOR
