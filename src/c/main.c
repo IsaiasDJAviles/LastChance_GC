@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "config.h"
 #include "animacion_raylib.h"
+#include "cinematica.h"
 #include "editor.h"
 #include "escenario.h"
 #include "jugador.h"
@@ -17,6 +18,7 @@
 typedef enum {
     ESCENA_MENU,
     ESCENA_EDITOR,
+    ESCENA_ANIMACION,
     ESCENA_JUEGO
 } EscenaActual;
 
@@ -30,6 +32,14 @@ static Nivel  nivelActual;
 static Editor editor;
 static Juego  juego;
 static Menu   menu;
+static Cinematica cinematica;
+
+/* ------------------
+ * true si se entró con el play del centro: antes de cada nivel va su
+ * animación. Con la estrella es false y los niveles se juegan directo.
+ * ------------------
+*/
+static bool modoHistoria = false;
 
 /* ------------------
  * El editor tiene memoria reservada (historial) mientras está activo
@@ -105,25 +115,67 @@ static EscenaActual JugarNivelEnCadena(int numeroNivel)
 }
 
 /* ------------------
- * Menú -> juego con el nivel elegido (botón Jugar o lista de niveles)
+ * Menú -> juego con el nivel elegido en la estrella (sin animaciones)
  * ------------------
 */
 static EscenaActual JugarDesdeMenu(int numeroNivel)
 {
     Menu_Salir(&menu);
+    modoHistoria = false;
     return JugarNivelEnCadena(numeroNivel);
 }
 
 /* ------------------
- * Nivel completado -> SIGUIENTE NIVEL.
- * Aquí es donde, más adelante, irá la animación entre niveles
- * (nivel 1 -> animación 1 -> nivel 2 -> animación 2 -> nivel 3).
+ * Reproduce la animación que va antes del nivel indicado
+ * ------------------
+*/
+static EscenaActual ReproducirAnimacion(int numeroNivel)
+{
+    Musica_Detener();   /* la pista del nivel que se acaba de completar */
+    Cinematica_Iniciar(&cinematica, numeroNivel);
+    return ESCENA_ANIMACION;
+}
+
+/* ------------------
+ * Menú -> play del centro: animación 1 -> nivel 1 -> animación 2 -> ...
+ * ------------------
+*/
+static EscenaActual IniciarHistoria(int numeroNivel)
+{
+    Menu_Salir(&menu);
+    modoHistoria = true;
+    return ReproducirAnimacion(numeroNivel);
+}
+
+/* ------------------
+ * Nivel completado -> SIGUIENTE NIVEL (en modo historia, primero su animación)
  * ------------------
 */
 static EscenaActual JugarSiguienteNivel(void)
 {
     const int siguiente = juego.siguienteNivel;
-    return JugarNivelEnCadena(siguiente);
+    return modoHistoria ? ReproducirAnimacion(siguiente) : JugarNivelEnCadena(siguiente);
+}
+
+/* ------------------
+ * Un frame de la animación: al terminar (o saltarla) empieza el nivel y con
+ * ESC se regresa al menú
+ * ------------------
+*/
+static EscenaActual AtenderAnimacion(float tiempoTranscurrido)
+{
+    Cinematica_Actualizar(&cinematica, tiempoTranscurrido);
+
+    if (cinematica.salidaSolicitada) {
+        Cinematica_Terminar(&cinematica);
+        Menu_Entrar(&menu);
+        return ESCENA_MENU;
+    }
+    if (cinematica.terminada) {
+        Cinematica_Terminar(&cinematica);
+        return JugarNivelEnCadena(cinematica.numeroNivel);
+    }
+    return ESCENA_ANIMACION;
 }
 
 /* ------------------
@@ -136,9 +188,10 @@ static EscenaActual AtenderMenu(void)
     menu.solicitud = MENU_SOLICITUD_NINGUNA;
 
     switch (solicitud) {
-    case MENU_SOLICITUD_JUGAR:  return JugarDesdeMenu(menu.nivelSolicitado);
-    case MENU_SOLICITUD_EDITOR: return AbrirEditor();
-    default:                    return ESCENA_MENU;
+    case MENU_SOLICITUD_HISTORIA: return IniciarHistoria(menu.nivelSolicitado);
+    case MENU_SOLICITUD_JUGAR:    return JugarDesdeMenu(menu.nivelSolicitado);
+    case MENU_SOLICITUD_EDITOR:   return AbrirEditor();
+    default:                      return ESCENA_MENU;
     }
 }
 
@@ -153,6 +206,7 @@ int main(void)
     Objetos_CargarRecursos();
     Jugador_CargarRecursos();
     Musica_Iniciar();
+    Cinematica_CargarRecursos();
     Menu_Iniciar(&menu);
     Nivel_Iniciar(&nivelActual, 1);
 
@@ -185,6 +239,10 @@ int main(void)
             }
             break;
 
+        case ESCENA_ANIMACION:
+            escena = AtenderAnimacion(tiempoTranscurrido);
+            break;
+
         case ESCENA_JUEGO:
             Juego_Actualizar(&juego, tiempoTranscurrido);
             if (juego.siguienteNivelSolicitado) {
@@ -202,15 +260,17 @@ int main(void)
 
         BeginDrawing();
         switch (escena) {
-        case ESCENA_MENU:   Menu_Dibujar(&menu);     break;
-        case ESCENA_EDITOR: Editor_Dibujar(&editor); break;
-        case ESCENA_JUEGO:  Juego_Dibujar(&juego);   break;
+        case ESCENA_MENU:      Menu_Dibujar(&menu);             break;
+        case ESCENA_EDITOR:    Editor_Dibujar(&editor);         break;
+        case ESCENA_ANIMACION: Cinematica_Dibujar(&cinematica); break;
+        case ESCENA_JUEGO:     Juego_Dibujar(&juego);           break;
         }
         EndDrawing();
     }
 
-    /* Si se cierra la ventana jugando, se cierra bien la escena de juego */
+    /* Si se cierra la ventana jugando o viendo una animación, se cierra bien esa escena */
     if (escena == ESCENA_JUEGO) Juego_Terminar(&juego);
+    if (escena == ESCENA_ANIMACION) Cinematica_Terminar(&cinematica);
 
     /* Guardado automático al cerrar si hay cambios pendientes en el editor */
     if (editorActivo) {
@@ -219,6 +279,7 @@ int main(void)
     }
 
     Menu_Liberar(&menu);
+    Cinematica_LiberarRecursos();
     Nivel_Liberar(&nivelActual);
     Jugador_LiberarRecursos();
     Objetos_LiberarRecursos();

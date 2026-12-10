@@ -126,13 +126,7 @@ static Texture2D CargarTextura3D(const char *ruta, Color colorRelleno)
     Image imagen = LoadImage(ruta);
     ImageFormat(&imagen, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
 
-    if (colorRelleno.a > 0) {
-        Image fondo = GenImageColor(imagen.width, imagen.height, colorRelleno);
-        const Rectangle area = { 0, 0, (float)imagen.width, (float)imagen.height };
-        ImageDraw(&fondo, imagen, area, area, WHITE);
-        UnloadImage(imagen);
-        imagen = fondo;
-    }
+    if (colorRelleno.a > 0) ImageAlphaClear(&imagen, colorRelleno, 0.5f);
     ImageFlipVertical(&imagen);
 
     Texture2D textura = LoadTextureFromImage(imagen);
@@ -194,22 +188,6 @@ static RenderTexture2D CrearPortal(TipoObjeto tipo)
     return portal;
 }
 
-/* ------------------
- * Música de fondo de las animaciones (independiente de la pista del nivel)
- * ------------------
-*/
-static void CargarMusica(void)
-{
-    recursos.musicaCargada = false;
-    if (!IsAudioDeviceReady() || !FileExists(CINEMATICA_MUSICA)) return;
-
-    recursos.musica = LoadMusicStream(CINEMATICA_MUSICA);
-    if (recursos.musica.frameCount == 0) return;
-    recursos.musica.looping = true;
-    SetMusicVolume(recursos.musica, CINEMATICA_MUSICA_VOLUMEN);
-    recursos.musicaCargada = true;
-}
-
 void Cinematica_CargarRecursos(void)
 {
     const Color sinRelleno = BLANK, relleno = { 70, 70, 95, 255 };
@@ -232,8 +210,6 @@ void Cinematica_CargarRecursos(void)
     recursos.portales[VEHICULO_CUBO] = CrearPortal(OBJ_PORTAL_CUBO);
     recursos.portales[VEHICULO_NAVE] = CrearPortal(OBJ_PORTAL_NAVE);
     recursos.portales[VEHICULO_WAVE] = CrearPortal(OBJ_PORTAL_WAVE);
-
-    CargarMusica();
 }
 
 void Cinematica_LiberarRecursos(void)

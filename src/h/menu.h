@@ -16,7 +16,8 @@
 */
 typedef enum {
     MENU_SOLICITUD_NINGUNA,
-    MENU_SOLICITUD_JUGAR,      /* nivelSolicitado dice cuál */
+    MENU_SOLICITUD_HISTORIA,   /* play del centro: animaciones y niveles desde nivelSolicitado */
+    MENU_SOLICITUD_JUGAR,      /* estrella: solo el nivel, nivelSolicitado dice cuál */
     MENU_SOLICITUD_EDITOR
 } SolicitudMenu;
 
@@ -96,6 +97,7 @@ void Menu_RevisarNiveles(Menu *menu);
 
 /* ------------------
  * Número del primer nivel disponible DESPUÉS de numeroActual (0 si no hay).
+ * Con numeroActual = 0 devuelve el primer nivel disponible.
  * ------------------
 */
 int Menu_SiguienteNivelDisponible(const Menu *menu, int numeroActual);

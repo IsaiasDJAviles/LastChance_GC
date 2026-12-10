@@ -414,8 +414,6 @@ static void DibujarInterfazJuego(const Juego *juego)
         DrawRectangleRounded((Rectangle){ bx, by, bw * porcentaje / 100.0f, bh }, 1.0f, 8, COL_BOTON_VERDE);
     }
     Interfaz_DibujarTextoContorno(TextFormat("%d%%", (int)porcentaje), bx + bw + 14, by - 3, 22, WHITE, COL_TEXTO_CONTORNO);
-    Interfaz_DibujarTextoContorno(TextFormat("Mejor: %d%%", (int)juego->mejorProgreso), bx, by + bh + 8, 16,
-                                  (Color){ 210, 225, 255, 255 }, COL_TEXTO_CONTORNO);
 
     Interfaz_DibujarTextoContorno("ESC: volver   R: reiniciar   P: pausa   H: hitboxes   Espacio / clic: accion",
                                   16, alto - 30, 18, WHITE, COL_TEXTO_CONTORNO);

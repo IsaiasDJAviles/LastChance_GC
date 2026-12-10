@@ -345,7 +345,7 @@ static void AvisarSinNiveles(Menu *menu)
 }
 
 /* ------------------
- * Pide a main jugar el nivel indicado (1..NUM_NIVELES)
+ * Pide a main jugar el nivel indicado (1..NUM_NIVELES), sin animaciones
  * ------------------
 */
 static void SolicitarJugar(Menu *menu, int numeroNivel)
@@ -364,14 +364,18 @@ static int PrimerNivelDisponible(const Menu *menu)
 }
 
 /* ------------------
- * Botón Jugar: empieza por el primer nivel disponible
+ * Botón Jugar: la historia completa, desde el primer nivel disponible
  * ------------------
 */
 static void AccionJugar(Menu *menu)
 {
     const int primero = PrimerNivelDisponible(menu);
-    if (primero == 0) AvisarSinNiveles(menu);
-    else              SolicitarJugar(menu, primero);
+    if (primero == 0) {
+        AvisarSinNiveles(menu);
+        return;
+    }
+    menu->solicitud = MENU_SOLICITUD_HISTORIA;
+    menu->nivelSolicitado = primero;
 }
 
 /* ------------------

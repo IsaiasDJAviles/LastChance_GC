@@ -44,10 +44,10 @@ typedef struct {
     bool salidaSolicitada;             /* la escena principal lo consume */
 
     /* Juego en cadena (se abrió desde el menú) */
-    bool enCadena;                     
-    int  siguienteNivel;             
-    bool siguienteNivelSolicitado;     
-    bool botonFinalPresionado;         
+    bool enCadena;                     /* al completar se ofrece el siguiente nivel */
+    int  siguienteNivel;               /* número del siguiente nivel disponible; 0 = era el último */
+    bool siguienteNivelSolicitado;     /* la escena principal lo consume */
+    bool botonFinalPresionado;         /* el clic empezó sobre el botón SIGUIENTE NIVEL */
     const ObjetoNivel *cercanos[JUEGO_MAX_CERCANOS];
     int cantidadCercanos;
     Particula particulas[JUEGO_MAX_PARTICULAS];
@@ -63,6 +63,10 @@ void Juego_Terminar(Juego *juego);
 
 /* ------------------
  * Activa el modo en cadena. Se llama DESPUÉS de Juego_Iniciar.
+ * siguienteNivel: número del nivel que sigue (0 si este es el último).
+ * Al completar el nivel aparece el botón SIGUIENTE NIVEL (o VOLVER AL MENU
+ * en el último); al presionarlo se levanta siguienteNivelSolicitado
+ * (o salidaSolicitada) para que main cambie de nivel.
  * ------------------
 */
 void Juego_ActivarCadena(Juego *juego, int siguienteNivel);
