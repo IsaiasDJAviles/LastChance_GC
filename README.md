@@ -1,12 +1,12 @@
 # The last chance (C + raylib) Graficación
 
 
-![alt text](image.png)
+![alt text](Menu.png)
 
 
-![alt text](image-1.png)
+![alt text](Juego.png)
 
-![alt text](image-2.png)
+![alt text](Editor.png)
 
 # Compilarlo.
 
