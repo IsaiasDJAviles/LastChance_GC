@@ -1,0 +1,3 @@
+C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate.dir
+C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-subbuild/CMakeFiles/edit_cache.dir
+C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-subbuild/CMakeFiles/rebuild_cache.dir

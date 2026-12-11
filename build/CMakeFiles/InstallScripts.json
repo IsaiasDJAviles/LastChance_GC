@@ -1,0 +1,11 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/cmake_install.cmake",
+		"C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-build/cmake_install.cmake",
+		"C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-build/raylib/cmake_install.cmake",
+		"C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-build/raylib/external/glfw/cmake_install.cmake",
+		"C:/Users/isaia/Downloads/gd_editor (1)/gd_editor/build/_deps/raylib-build/raylib/external/glfw/src/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
